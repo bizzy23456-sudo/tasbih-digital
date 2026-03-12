@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tasbih Digital</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  color:white;
+  text-align:center;
+  overflow:hidden;
+  background:linear-gradient(135deg,#02121c,#053a3a);
+}
+
+/* bintang */
+.star{
+  position:absolute;
+  width:2px;
+  height:2px;
+  background:white;
+  animation:blink 2s infinite alternate;
+}
+@keyframes blink{
+  from{opacity:0.2}
+  to{opacity:1}
+}
+
+/* background masjid */
+.mosque-bg{
+  position:absolute;
+  bottom:0;
+  width:100%;
+  opacity:0.75;
+  background-image: url("https://cdn.pixabay.com/photo/2023/03/19/20/07/wali-barokah-kediri-7859734_1280.jpg");
+  background-size: cover;
+  background-position: center bottom;
+  height: 180px;
+}
+
+/* konten utama */
+.container{
+  position:relative;
+  z-index:2;
+  max-width:420px;
+  margin:auto;
+  padding:30px;
+}
+
+.counter{
+  font-size:70px;
+  margin:20px 0;
+}
+
+/* tombol dzikir */
+.tasbih{
+  width:280px;
+  height:90px;
+  border-radius:20px;
+  background:linear-gradient(#22c55e,#15803d);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:26px;
+  margin:auto;
+  cursor:pointer;
+  box-shadow:0 10px 30px rgba(0,0,0,0.6);
+}
+
+/* animasi tasbih */
+.beads{
+  display:flex;
+  justify-content:center;
+  margin:20px 0;
+}
+.bead{
+  width:12px;
+  height:12px;
+  border-radius:50%;
+  background:#4ade80;
+  margin:3px;
+  animation:move 1.5s infinite;
+}
+@keyframes move{
+  0%{transform:translateY(0)}
+  50%{transform:translateY(-8px)}
+  100%{transform:translateY(0)}
+}
+
+/* doa */
+.doa-arab{
+  font-size:24px;
+  margin:10px 0;
+  min-height:40px;
+}
+.doa-latin{
+  font-size:20px;
+  margin:5px 0;
+  opacity:0.85;
+}
+.doa-arti{
+  font-size:20px;
+  margin:10px 0;
+  min-height:50px;
+  font-style: italic; /* FONT MIRING */
+}
+.reset{
+  margin-top:20px;
+  padding:10px 20px;
+  border:none;
+  border-radius:10px;
+  background:#dc2626;
+  color:white;
+}
+
+.progress{
+  margin-top:20px;
+  height:16px;
+  background:#064e3b;
+  border-radius:10px;
+  overflow:hidden;
+}
+
+.bar{
+  height:100%;
+  width:0%;
+  background:#4ade80;
+}
+</style>
+</head>
+
+<body>
+
+<!-- animasi bintang -->
+<script>
+for(let i=0;i<80;i++){
+  let star=document.createElement("div");
+  star.className="star";
+  star.style.left=Math.random()*100+"%";
+  star.style.top=Math.random()*100+"%";
+  star.style.animationDelay=Math.random()*2+"s";
+  document.body.appendChild(star);
+}
+</script>
+
+<div class="container">
+
+<h2>Tasbih Digital</h2>
+
+<!-- Arab & Latin tetap, arti animasi miring -->
+<div class="doa-arab" id="doa-arab">اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي</div>
+<div class="doa-latin" id="doa-latin">Allahumma innaka ‘afuwwun tuhibbul-‘afwa fa’fu ‘anni</div>
+<div class="doa-arti" id="doa-arti"></div>
+
+<div class="beads">
+  <div class="bead"></div>
+  <div class="bead"></div>
+  <div class="bead"></div>
+  <div class="bead"></div>
+  <div class="bead"></div>
+</div>
+
+<div class="counter" id="count">0</div>
+
+<div class="tasbih" onclick="tambah()">TAP DZIKIR</div>
+
+<div class="progress">
+  <div class="bar" id="bar"></div>
+</div>
+
+<button class="reset" onclick="reset()">Reset</button>
+
+</div>
+
+<!-- background masjid -->
+<div class="mosque-bg"></div>
+
+<script>
+// animasi arti (mengetik)
+let arti="Ya Allah, sesungguhnya Engkau Maha Pemaaf, dan Engkau menyukai pemaafan, maka maafkanlah aku.";
+let i=0;
+function ketikArti(){
+  if(i<arti.length){
+    document.getElementById("doa-arti").innerHTML+=arti.charAt(i);
+    i++;
+    setTimeout(ketikArti,50);
+  }
+}
+ketikArti();
+
+// Hitungan dzikir
+let target=1000;
+let hitung=localStorage.getItem("dzikir")||0;
+let suara = new Audio("https://www.soundjay.com/button/beep-07.wav");
+
+update();
+
+function tambah(){
+  hitung++;
+  localStorage.setItem("dzikir",hitung);
+  if(navigator.vibrate){navigator.vibrate(20);}
+  suara.play();
+  update();
+  if(hitung==target){
+    alert("MasyaAllah target 1000 tercapai 🤲");
+  }
+}
+
+function reset(){
+  if(confirm("Reset hitungan dzikir?")){
+    hitung=0;
+    localStorage.setItem("dzikir",0);
+    update();
+  }
+}
+
+function update(){
+  document.getElementById("count").innerText=hitung;
+  let persen=(hitung/target)*100;
+  document.getElementById("bar").style.width=persen+"%";
+}
+</script>
+
+</body>
+</html>
